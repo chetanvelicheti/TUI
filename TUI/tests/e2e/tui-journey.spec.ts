@@ -22,24 +22,29 @@ test('TUI full journey - POM', async ({ page }) => {
   console.log('Cookies accepted:', cookiesAccepted);
 
   // 3/4. Select random departure and destination (heuristic selectors)
-  // NOTE: these selectors are placeholders; adjust for the real site
-  // We'll attempt to open dropdowns and pick random indexes
+  // 3/4. Prefer selecting airports by IATA code: LHR -> HYD
   try {
-    await home.openDepartureDropdown();
-    const depOptions = await home.getDepartureOptions();
-    const depCount = await depOptions.count();
-    const depIndex = randomIndex(depCount || 1);
-    await home.selectDepartureByIndex(depIndex);
-    console.log('Selected departure index', depIndex);
+    const depSelected = await home.selectDepartureByCode('LHR');
+    console.log('Selected departure by code LHR:', depSelected);
+    const destSelected = await home.selectDestinationByCode('HYD');
+    console.log('Selected destination by code HYD:', destSelected);
+  } catch (err) {
+    console.warn('Could not select departure/destination by code, falling back to random:', err);
+    try {
+      await home.openDepartureDropdown();
+      const depOptions = await home.getDepartureOptions();
+      const depCount = await depOptions.count();
+      const depIndex = randomIndex(depCount || 1);
+      await home.selectDepartureByIndex(depIndex);
+      console.log('Selected departure index', depIndex);
 
-    await home.openDestinationDropdown();
-    const destOptions = await home.getDestinationOptions();
-    const destCount = await destOptions.count();
-    const destIndex = randomIndex(destCount || 1);
-    await home.selectDestinationByIndex(destIndex);
-    console.log('Selected destination index', destIndex);
-  } catch (e) {
-    console.warn('Could not select departure/destination using placeholders:', e);
+      await home.openDestinationDropdown();
+      const destOptions = await home.getDestinationOptions();
+      const destCount = await destOptions.count();
+      const destIndex = randomIndex(destCount || 1);
+      await home.selectDestinationByIndex(destIndex);
+      console.log('Selected destination index', destIndex);
+  } catch (error_) { console.warn('Could not select departure/destination using placeholders:', error_); }
   }
 
   // 5. Select date
